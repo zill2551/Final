@@ -1,6 +1,10 @@
+@@ -0,0 +1,289 @@
 import javax.swing.*;
 import java.awt.*;
 import java.io.*;
+import java.util.ArrayList;
+//sliding hat
+import javax.swing.Timer;
 
 public class CoffeeShopGUI extends JFrame {
 
@@ -87,6 +91,19 @@ public class CoffeeShopGUI extends JFrame {
             lablanceLabel.setText("meow");
         }
 
+        JPanel topPanel = new JPanel();
+        topPanel.setBackground(new Color(224, 205, 174));
+        topPanel.add(titleLabel);
+        topPanel.add(slogan);
+        topPanel.add(menuBox);
+        topPanel.add(addButton);
+        topPanel.add(receiptButton);
+        topPanel.add(saveButton);
+        topPanel.add(loadButton);
+
+        JPanel bottomPanel = new JPanel();
+        bottomPanel.setBackground(new Color(224, 205, 174));
+//sliding hat
         bottomPanel.setPreferredSize(
                 new Dimension(750, 100));
 
@@ -112,7 +129,36 @@ public class CoffeeShopGUI extends JFrame {
 
 
 
-       
+        addButton.addActionListener(e -> addItem());
+        receiptButton.addActionListener(e -> {
+            generateReceipt();
+            animateJoker();
+        });
+
+        saveButton.addActionListener(e -> saveOrders());
+        loadButton.addActionListener(e -> loadOrders());
+
+        add(topPanel, BorderLayout.NORTH);
+        add(scrollPane, BorderLayout.CENTER);
+        add(bottomPanel, BorderLayout.SOUTH);
+
+        setVisible(true);
+    }
+
+    private void addItem(){
+        String selected = (String) menuBox.getSelectedItem();
+        String[] parts = selected.split(" - \\$");
+        String name = parts[0].trim();
+        double price = Double.parseDouble(parts[1]);
+        OrderItem item = new OrderItem(name, price);
+        orders.add(item);
+        total += price;
+        totalLabel.setText(String.format("Total: $%.2f", total));
+        receiptArea.append(
+                name+ "   $"+String.format("%.2f", price)+ "\n"
+        );
+    }
+
     private void generateReceipt() {
         double tax = total*TAX_RATE;
         double finalTotal = total+tax;
@@ -134,7 +180,35 @@ public class CoffeeShopGUI extends JFrame {
 
     }
 
-    
+    private void animateJoker() {
+//sliding hat
+
+        Timer timer =
+                new Timer(10, null);
+
+        timer.addActionListener(e -> {
+
+            int x =
+                    lablanceLabel.getX();
+
+            if (x < 650) {
+
+                lablanceLabel.setLocation(
+                        x + 20,
+                        lablanceLabel.getY());
+
+            } else {
+
+                timer.stop();
+                JOptionPane.showMessageDialog(
+                        this,
+                        "🃏 SHOWTIME!\nReceipt Generated!");
+            }
+        });
+
+        timer.start();
+    }
+                //sliding hat
     private void saveOrders() {
 
         try {
